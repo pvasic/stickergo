@@ -10,7 +10,7 @@ export const SUPPORTED_LOCALES = {
   vi: { name: 'Vietnamese', nativeName: 'Tiếng Việt', flag: '🇻🇳' }
 };
 
-class I18n {
+export class I18n {
   constructor(defaultLocale = 'en') {
     this.defaultLocale = defaultLocale;
     this.currentLocale = this.detectLocale();
