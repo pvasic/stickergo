@@ -2,14 +2,134 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Editor — StickerGo</title>
+  <meta name="description" content="Build your anime sticker: pick a character, customize body and face parts, add funny motion and export to TGS for Telegram.">
+  <link rel="canonical" href="https://pvasic.github.io/stickergo/editor.html">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta property="og:title" content="StickerGo Editor">
+  <meta property="og:description" content="2.5D anime sticker builder with TGS export.">
   <link rel="stylesheet" href="./styles/main.css">
+  <link rel="stylesheet" href="./styles/editor.css">
 </head>
-<body>
-  <main class="container section">
-    <h1>Editor loading…</h1>
+<body class="editor-body">
+  <a class="skip-link" href="#stage-wrap" data-i18n="a11y.skip">Skip to content</a>
+
+  <header class="site-header editor-header">
+    <div class="container header-inner">
+      <a class="logo" href="./index.html" aria-label="StickerGo home">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#lgG2)"/>
+          <defs><linearGradient id="lgG2" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a8edea"/><stop offset="1" stop-color="#7fd4d0"/>
+          </linearGradient></defs>
+          <circle cx="32" cy="34" r="14" fill="#fff8ef" stroke="#2c6e6a" stroke-width="3"/>
+          <path d="M20 14 L26 24 M44 14 L38 24" stroke="#2c6e6a" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <circle cx="27" cy="32" r="2.4" fill="#2c6e6a"/>
+          <circle cx="37" cy="32" r="2.4" fill="#2c6e6a"/>
+          <path d="M28 39 Q32 42.5 36 39" stroke="#2c6e6a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span data-i18n="editor.title">Sticker Editor</span>
+      </a>
+
+      <div class="editor-tools" role="toolbar" aria-label="Editor tools">
+        <button class="tool-btn" id="btn-undo" data-i18n-attr="title:editor.undo;aria-label:editor.undo" title="Undo">↩</button>
+        <button class="tool-btn" id="btn-redo" data-i18n-attr="title:editor.redo;aria-label:editor.redo" title="Redo">↪</button>
+        <button class="tool-btn" id="btn-play" data-i18n-attr="title:editor.pause;aria-label:editor.pause" title="Pause">⏸</button>
+        <button class="btn btn-ghost btn-small" id="btn-random" data-i18n="editor.random">🎲 Randomize</button>
+      </div>
+
+      <label class="sr-only" for="language-selector">Language</label>
+      <select id="language-selector" class="lang-select">
+        <option value="en">🇬🇧</option>
+        <option value="ru">🇷🇺</option>
+        <option value="zh">🇨🇳</option>
+        <option value="vi">🇻🇳</option>
+      </select>
+    </div>
+  </header>
+
+  <main id="main-content" class="editor-layout">
+    <!-- ===== Viewport ===== -->
+    <section class="viewport" id="stage-wrap" aria-label="Sticker preview">
+      <canvas id="stage" width="512" height="512" role="img"
+              aria-label="Sticker preview canvas"></canvas>
+      <p class="viewport-hint" data-i18n="editor.dragHint">Drag to rotate · pinch or scroll to zoom</p>
+    </section>
+
+    <!-- ===== Панели ===== -->
+    <aside class="panel" aria-label="Editor controls">
+      <nav class="tabbar" role="tablist" aria-label="Editor sections">
+        <button role="tab" class="tab active" data-tab="character" aria-selected="true">🧑‍🎨 <span data-i18n="editor.tabs.character">Character</span></button>
+        <button role="tab" class="tab" data-tab="parts" aria-selected="false">🧩 <span data-i18n="editor.tabs.parts">Parts</span></button>
+        <button role="tab" class="tab" data-tab="motion" aria-selected="false">🕺 <span data-i18n="editor.tabs.motion">Motion</span></button>
+        <button role="tab" class="tab" data-tab="export" aria-selected="false">📦 <span data-i18n="editor.tabs.export">Export</span></button>
+      </nav>
+
+      <div class="panel-scroll">
+        <!-- Персонаж -->
+        <section class="tab-page active" id="page-character" role="tabpanel">
+          <h2 data-i18n="editor.pickCharacter">Choose a character</h2>
+          <div class="char-picker" id="char-picker"></div>
+
+          <h2 data-i18n="editor.palette">Colors</h2>
+          <div class="palette-row">
+            <span class="palette-label" data-i18n="editor.colorMain">Main color</span>
+            <div class="swatches" id="swatch-main" role="radiogroup" aria-label="Main color"></div>
+          </div>
+          <div class="palette-row">
+            <span class="palette-label" data-i18n="editor.colorAccent">Accent color</span>
+            <div class="swatches" id="swatch-accent" role="radiogroup" aria-label="Accent color"></div>
+          </div>
+        </section>
+
+        <!-- Части -->
+        <section class="tab-page" id="page-parts" role="tabpanel">
+          <h2 data-i18n="editor.partsTitle">Body &amp; face parts</h2>
+          <p class="hint" data-i18n="editor.partHint">Tap a part, then pick one of 3 templates</p>
+          <div class="parts-list" id="parts-list"></div>
+        </section>
+
+        <!-- Движение -->
+        <section class="tab-page" id="page-motion" role="tabpanel">
+          <h2 data-i18n="editor.motionTitle">Motion</h2>
+          <p class="hint" id="motion-target">—</p>
+          <div class="motion-parts" id="motion-parts"></div>
+
+          <label class="field" for="motion-select">
+            <span data-i18n="editor.motionTitle">Motion</span>
+          </label>
+          <select id="motion-select" class="lang-select wide"></select>
+
+          <label class="field" for="amp-range">
+            <span data-i18n="editor.amplitude">Amplitude</span>
+            <output id="amp-out">1.0</output>
+          </label>
+          <input type="range" id="amp-range" min="0" max="1.5" step="0.05" value="1">
+
+          <label class="field" for="speed-range">
+            <span data-i18n="editor.speed">Speed</span>
+            <output id="speed-out">1.0</output>
+          </label>
+          <input type="range" id="speed-range" min="0.5" max="3" step="0.5" value="1">
+        </section>
+
+        <!-- Экспорт -->
+        <section class="tab-page" id="page-export" role="tabpanel">
+          <h2 data-i18n="editor.exportTitle">Export your sticker</h2>
+          <div class="export-buttons">
+            <button class="btn btn-primary" id="btn-tgs" data-i18n="editor.exportTgs">📦 Download TGS</button>
+            <button class="btn btn-ghost" id="btn-png" data-i18n="editor.exportPng">🖼 Download PNG</button>
+          </div>
+          <div id="validation-box" class="validation" role="status" aria-live="polite"></div>
+          <p class="specs" id="specs"></p>
+          <p class="hint" data-i18n="editor.telegramHint">Then send the .tgs file to @Stickers bot in Telegram → /newpack → Animated.</p>
+          <div class="tgs-preview" id="tgs-preview" aria-label="TGS animation preview"></div>
+        </section>
+      </div>
+    </aside>
   </main>
+
+  <script type="module" src="./scripts/editor.js"></script>
 </body>
 </html>
