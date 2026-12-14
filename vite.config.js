@@ -10,7 +10,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(__dirname, 'src/index.html'),
-        editor: resolve(__dirname, 'src/editor.html')
+        editor: resolve(__dirname, 'src/editor.html'),
+        404: resolve(__dirname, 'src/404.html')
       },
       output: {
         manualChunks: {
