@@ -11,16 +11,17 @@
     "title1": "Create funny",
     "title2": "anime stickers",
     "title3": "in 2.5D",
-    "subtitle": "Five adorable characters, editable body parts, smooth silly motions — and export straight to TGS for Telegram in one click.",
+    "subtitle": "Six adorable characters, editable body parts, smooth silly motions — and export straight to TGS for Telegram in one click.",
     "ctaPrimary": "🎨 Start creating",
     "ctaSecondary": "Meet the characters",
     "svgAlt": "Animated pastel anime cat sticker"
   },
   "characters": {
     "title": "Meet the characters",
-    "subtitle": "Five anime-style prototypes. Every body and face part has 3 template variants and its own motion.",
+    "subtitle": "Six anime-style prototypes. Every body and face part has 23 template variants and its own motion.",
     "cta": "Build",
     "human": { "name": "Human", "desc": "Anime girl with editable hair, eyes and outfit" },
+    "boy": { "name": "Boy", "desc": "Anime boy with spiky hair, hoodie and a cool grin" },
     "fox": { "name": "Fox", "desc": "Sly fluffy fox with a wagging tail" },
     "cat": { "name": "Cat", "desc": "Cozy kitty with whiskers and blinks" },
     "dog": { "name": "Dog", "desc": "Happy pup with floppy ears and tongue" },
@@ -39,7 +40,7 @@
   "how": {
     "title": "How it works",
     "subtitle": "From idea to Telegram sticker pack in four steps.",
-    "s1": { "title": "Pick a character", "text": "Human, fox, cat, dog or bird — each in cute anime style." },
+    "s1": { "title": "Pick a character", "text": "Human, boy, fox, cat, dog or bird — each in cute anime style." },
     "s2": { "title": "Customize parts", "text": "Choose templates for ears, eyes, mouth, tail and recolor them." },
     "s3": { "title": "Add motion", "text": "Assign funny animation presets to any part and preview the loop." },
     "s4": { "title": "Export TGS", "text": "Download the validated .tgs file and send it to @Stickers bot." }
@@ -178,6 +179,23 @@
     "default": "Default",
     "style1": "Style 1",
     "style2": "Style 2",
-    "style3": "Style 3"
+    "style3": "Style 3",
+    "style4": "Style 4",
+    "style5": "Style 5",
+    "style6": "Style 6",
+    "style7": "Style 7",
+    "style8": "Style 8",
+    "style9": "Style 9",
+    "style10": "Style 10",
+    "style11": "Style 11",
+    "style12": "Style 12",
+    "style13": "Style 13",
+    "style14": "Style 14",
+    "style15": "Style 15",
+    "style16": "Style 16",
+    "style17": "Style 17",
+    "style18": "Style 18",
+    "style19": "Style 19",
+    "style20": "Style 20"
   }
 }

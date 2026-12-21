@@ -33,7 +33,7 @@ for (const ch of CHARACTERS) {
   let variantCount = 0;
   for (const part of ch.parts) {
     if (!Array.isArray(part.pivot) || part.pivot.length !== 2) fail(`${ch.id}/${part.id}: bad pivot`);
-    if (part.variants.length !== 3) fail(`${ch.id}/${part.id}: expected 3 variants, got ${part.variants.length}`);
+    if (part.variants.length !== 23) fail(`${ch.id}/${part.id}: expected 23 variants, got ${part.variants.length}`);
     part.variants.forEach((v, vi) => {
       variantCount++;
       const shapes = typeof v.shapes === 'function' ? v.shapes() : v.shapes;

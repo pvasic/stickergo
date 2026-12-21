@@ -411,7 +411,11 @@ function buildPartsList() {
         state.parts[part.id].variant = vi;
         selectPart(part.id);
         commit();
-        buildPartsList();
+        // обновляем active-классы на месте — без перерисовки всех миниатюр
+        row.querySelectorAll('.variant-btn').forEach((b, bi) => {
+          b.classList.toggle('active', bi === vi);
+          b.setAttribute('aria-pressed', String(bi === vi));
+        });
       });
       row.appendChild(btn);
       const shapes = typeof v.shapes === 'function' ? v.shapes() : v.shapes;

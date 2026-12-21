@@ -11,16 +11,17 @@
     "title1": "Tạo sticker",
     "title2": "anime hài hước",
     "title3": "chuẩn 2.5D",
-    "subtitle": "Năm nhân vật đáng yêu, các bộ phận cơ thể chỉnh sửa được, chuyển động mượt mà vui nhộn — và xuất thẳng ra TGS cho Telegram chỉ với một cú nhấp.",
+    "subtitle": "Sáu nhân vật đáng yêu, các bộ phận cơ thể chỉnh sửa được, chuyển động mượt mà vui nhộn — và xuất thẳng ra TGS cho Telegram chỉ với một cú nhấp.",
     "ctaPrimary": "🎨 Bắt đầu tạo",
     "ctaSecondary": "Gặp gỡ các nhân vật",
     "svgAlt": "Sticker mèo anime pastel chuyển động"
   },
   "characters": {
     "title": "Gặp gỡ các nhân vật",
-    "subtitle": "Năm nguyên mẫu phong cách anime. Mỗi bộ phận cơ thể và khuôn mặt có 3 mẫu và chuyển động riêng.",
+    "subtitle": "Sáu nguyên mẫu phong cách anime. Mỗi bộ phận cơ thể và khuôn mặt có 23 mẫu và chuyển động riêng.",
     "cta": "Tạo",
     "human": { "name": "Người", "desc": "Cô gái anime với tóc, mắt và trang phục chỉnh sửa được" },
+    "boy": { "name": "Bé trai", "desc": "Cậu bé anime tóc dựng, áo hoodie và nụ cười tinh nghịch" },
     "fox": { "name": "Cáo", "desc": "Chú cáo tinh ranh, bông xù với cái đuôi vẫy vẫy" },
     "cat": { "name": "Mèo", "desc": "Bé mèo ấm áp với râu và những cái chớp mắt" },
     "dog": { "name": "Chó", "desc": "Chú cún vui vẻ với tai cụp và lưỡi liếm" },
@@ -39,7 +40,7 @@
   "how": {
     "title": "Cách hoạt động",
     "subtitle": "Từ ý tưởng đến bộ sticker Telegram trong bốn bước.",
-    "s1": { "title": "Chọn nhân vật", "text": "Người, cáo, mèo, chó hoặc chim — mỗi nhân vật đều theo phong cách anime dễ thương." },
+    "s1": { "title": "Chọn nhân vật", "text": "Người, bé trai, cáo, mèo, chó hoặc chim — mỗi nhân vật đều theo phong cách anime dễ thương." },
     "s2": { "title": "Tùy chỉnh bộ phận", "text": "Chọn mẫu cho tai, mắt, miệng, đuôi và đổi màu chúng." },
     "s3": { "title": "Thêm chuyển động", "text": "Gán preset hoạt hình vui nhộn cho bất kỳ bộ phận nào và xem trước vòng lặp." },
     "s4": { "title": "Xuất TGS", "text": "Tải tệp .tgs đã được kiểm tra và gửi cho bot @Stickers." }
@@ -178,6 +179,23 @@
     "default": "Mặc định",
     "style1": "Kiểu 1",
     "style2": "Kiểu 2",
-    "style3": "Kiểu 3"
+    "style3": "Kiểu 3",
+    "style4": "Kiểu 4",
+    "style5": "Kiểu 5",
+    "style6": "Kiểu 6",
+    "style7": "Kiểu 7",
+    "style8": "Kiểu 8",
+    "style9": "Kiểu 9",
+    "style10": "Kiểu 10",
+    "style11": "Kiểu 11",
+    "style12": "Kiểu 12",
+    "style13": "Kiểu 13",
+    "style14": "Kiểu 14",
+    "style15": "Kiểu 15",
+    "style16": "Kiểu 16",
+    "style17": "Kiểu 17",
+    "style18": "Kiểu 18",
+    "style19": "Kiểu 19",
+    "style20": "Kiểu 20"
   }
 }

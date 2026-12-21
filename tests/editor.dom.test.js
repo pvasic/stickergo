@@ -59,17 +59,17 @@ beforeAll(async () => {
 });
 
 describe('editor.js: построение UI', () => {
-  it('5 кнопок выбора персонажа', () => {
-    expect(document.querySelectorAll('.char-btn')).toHaveLength(5);
+  it('6 кнопок выбора персонажа', () => {
+    expect(document.querySelectorAll('.char-btn')).toHaveLength(6);
   });
 
   it('список частей построен для персонажа по умолчанию (human — 11 частей)', () => {
     expect(document.querySelectorAll('.part-card')).toHaveLength(11);
   });
 
-  it('у каждой части ровно 3 варианта-шаблона', () => {
+  it('у каждой части ровно 23 варианта-шаблона (3 базовых + 20 генерируемых)', () => {
     document.querySelectorAll('.part-card').forEach((card) => {
-      expect(card.querySelectorAll('.variant-btn')).toHaveLength(3);
+      expect(card.querySelectorAll('.variant-btn')).toHaveLength(23);
     });
   });
 
@@ -86,7 +86,7 @@ describe('editor.js: построение UI', () => {
 
 describe('editor.js: взаимодействия', () => {
   it('переключение персонажа перестраивает список частей (fox — 10)', () => {
-    document.querySelectorAll('.char-btn')[1].click();
+    document.querySelectorAll('.char-btn')[2].click();
     expect(document.querySelectorAll('.part-card')).toHaveLength(10);
     expect(document.querySelectorAll('.char-btn.active')).toHaveLength(1);
   });
