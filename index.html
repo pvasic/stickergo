@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StickerGo — 2.5D Anime Sticker Builder with TGS Export</title>
+  <meta name="description" content="Create funny animated anime stickers — human, fox, cat, dog and bird. Edit body parts, add motion, export to TGS for Telegram. Free, no registration.">
+  <link rel="canonical" href="https://pvasic.github.io/stickergo/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="StickerGo — 2.5D Anime Sticker Builder">
+  <meta property="og:description" content="Build animated anime stickers and export them to TGS for Telegram. 5 characters, editable parts, funny motions.">
+  <meta property="og:url" content="https://pvasic.github.io/stickergo/">
+  <meta property="og:locale" content="en_US">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="StickerGo — 2.5D Anime Sticker Builder">
+  <meta name="twitter:description" content="Build animated anime stickers and export them to TGS for Telegram.">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "StickerGo",
+    "url": "https://pvasic.github.io/stickergo/",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+
+  <script type="module" crossorigin src="./assets/index-CJl808tr.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-lMf9uHy8.js">
+  <link rel="stylesheet" crossorigin href="./assets/main-HBUxXs4y.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="logo" href="./index.html" aria-label="StickerGo">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#lgG)"/>
+          <defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#a8edea"/><stop offset="1" stop-color="#7fd4d0"/>
+          </linearGradient></defs>
+          <path d="M20 14 L26 24 M44 14 L38 24" stroke="#2c6e6a" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <circle cx="32" cy="36" r="14" fill="#fff8ef" stroke="#2c6e6a" stroke-width="3"/>
+          <circle cx="27" cy="34" r="2.4" fill="#2c6e6a"/>
+          <circle cx="37" cy="34" r="2.4" fill="#2c6e6a"/>
+          <path d="M28 41 Q32 44.5 36 41" stroke="#2c6e6a" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </svg>
+        StickerGo
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <ul>
+          <li><a href="#characters" data-i18n="nav.characters">Characters</a></li>
+          <li><a href="#features" data-i18n="nav.features">Features</a></li>
+          <li><a href="#how" data-i18n="nav.how">How it works</a></li>
+        </ul>
+      </nav>
+
+      <label class="sr-only" for="language-selector">Language</label>
+      <select id="language-selector" class="lang-select">
+        <option value="en">🇬🇧 EN</option>
+        <option value="ru">🇷🇺 RU</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="vi">🇻🇳 VI</option>
+      </select>
+
+      <a class="btn btn-primary btn-small" href="./editor.html" data-i18n="nav.openEditor">Open editor</a>
+
+      <button class="nav-toggle" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+
+    <div class="mobile-nav" id="mobile-nav">
+      <div class="container">
+        <ul>
+          <li><a href="#characters" data-i18n="nav.characters">Characters</a></li>
+          <li><a href="#features" data-i18n="nav.features">Features</a></li>
+          <li><a href="#how" data-i18n="nav.how">How it works</a></li>
+          <li><a href="./editor.html" data-i18n="nav.openEditor">Open editor</a></li>
+        </ul>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ================= HERO ================= -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-inner">
+        <div>
+          <span class="hero-badge">✨ <span data-i18n="hero.badge">Free · No registration · TGS export</span></span>
+          <h1 class="hero-title" id="hero-title">
+            <span data-i18n="hero.title1">Create funny</span>
+            <span class="accent" data-i18n="hero.title2">anime stickers</span>
+            <span data-i18n="hero.title3">in 2.5D</span>
+          </h1>
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            Six adorable characters, editable body parts, smooth silly motions — and export
+            straight to TGS for Telegram in one click.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="./editor.html" data-i18n="hero.ctaPrimary">🎨 Start creating</a>
+            <a class="btn btn-ghost" href="#characters" data-i18n="hero.ctaSecondary">Meet the characters</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <!-- Анимированный стикер-кот (SVG, CSS-анимации) -->
+          <svg class="hero-sticker" viewBox="0 0 512 512" role="img" aria-labelledby="hero-svg-title">
+            <title id="hero-svg-title" data-i18n="hero.svgAlt">Animated pastel anime cat sticker</title>
+            <circle cx="256" cy="256" r="236" fill="#e0f6f4"/>
+            <circle cx="256" cy="256" r="236" fill="none" stroke="#a8edea" stroke-width="10"/>
+            <g class="sticker-bob">
+              <!-- ears -->
+              <g class="sticker-sway">
+                <path d="M150 170 L132 96 L206 132 Z" fill="#ffd9b0" stroke="#2c6e6a" stroke-width="8" stroke-linejoin="round"/>
+                <path d="M362 170 L380 96 L306 132 Z" fill="#ffd9b0" stroke="#2c6e6a" stroke-width="8" stroke-linejoin="round"/>
+                <path d="M156 160 L146 116 L190 138 Z" fill="#ffb3c1"/>
+                <path d="M356 160 L366 116 L322 138 Z" fill="#ffb3c1"/>
+              </g>
+              <!-- head -->
+              <ellipse cx="256" cy="266" rx="142" ry="126" fill="#fff3e4" stroke="#2c6e6a" stroke-width="9"/>
+              <!-- eyes -->
+              <g class="sticker-blink">
+                <ellipse cx="205" cy="256" rx="21" ry="30" fill="#2c6e6a"/>
+                <ellipse cx="307" cy="256" rx="21" ry="30" fill="#2c6e6a"/>
+                <circle cx="212" cy="244" r="7.5" fill="#fff"/>
+                <circle cx="314" cy="244" r="7.5" fill="#fff"/>
+              </g>
+              <!-- blush -->
+              <ellipse cx="160" cy="308" rx="24" ry="13" fill="#ffb3c1" opacity="0.7"/>
+              <ellipse cx="352" cy="308" rx="24" ry="13" fill="#ffb3c1" opacity="0.7"/>
+              <!-- nose + mouth -->
+              <path d="M250 292 L262 292 L256 300 Z" fill="#e88a8a"/>
+              <path d="M256 300 Q256 316 238 316 M256 300 Q256 316 274 316" stroke="#2c6e6a" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <!-- whiskers -->
+              <g class="sticker-wiggle" stroke="#2c6e6a" stroke-width="6" stroke-linecap="round">
+                <path d="M110 276 L60 264 M110 298 L58 300 M402 276 L452 264 M402 298 L454 300" fill="none"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHARACTERS ================= -->
+    <section class="section" id="characters" aria-labelledby="characters-title">
+      <div class="container">
+        <h2 class="section-title" id="characters-title" data-i18n="characters.title">Meet the characters</h2>
+        <p class="section-subtitle" data-i18n="characters.subtitle">Six anime-style prototypes. Every body and face part has 23 template variants and its own motion.</p>
+
+        <div class="characters-grid">
+          <article class="char-card fade-in">
+            <div class="char-preview" data-character="human" aria-hidden="true"></div>
+            <h3 data-i18n="characters.human.name">Human</h3>
+            <p data-i18n="characters.human.desc">Anime girl with editable hair, eyes and outfit</p>
+            <a class="btn btn-ghost btn-small" href="./editor.html?c=human" data-i18n="characters.cta">Build</a>
+          </article>
+          <article class="char-card fade-in">
+            <div class="char-preview" data-character="boy" aria-hidden="true"></div>
+            <h3 data-i18n="characters.boy.name">Boy</h3>
+            <p data-i18n="characters.boy.desc">Anime boy with spiky hair, hoodie and a cool grin</p>
+            <a class="btn btn-ghost btn-small" href="./editor.html?c=boy" data-i18n="characters.cta">Build</a>
+          </article>
+          <article class="char-card fade-in">
+            <div class="char-preview" data-character="fox" aria-hidden="true"></div>
+            <h3 data-i18n="characters.fox.name">Fox</h3>
+            <p data-i18n="characters.fox.desc">Sly fluffy fox with a wagging tail</p>
+            <a class="btn btn-ghost btn-small" href="./editor.html?c=fox" data-i18n="characters.cta">Build</a>
+          </article>
+          <article class="char-card fade-in">
+            <div class="char-preview" data-character="cat" aria-hidden="true"></div>
+            <h3 data-i18n="characters.cat.name">Cat</h3>
+            <p data-i18n="characters.cat.desc">Cozy kitty with whiskers and blinks</p>
+            <a class="btn btn-ghost btn-small" href="./editor.html?c=cat" data-i18n="characters.cta">Build</a>
+          </article>
+          <article class="char-card fade-in">
+            <div class="char-preview" data-character="dog" aria-hidden="true"></div>
+            <h3 data-i18n="characters.dog.name">Dog</h3>
+            <p data-i18n="characters.dog.desc">Happy pup with floppy ears and tongue</p>
+            <a class="btn btn-ghost btn-small" href="./editor.html?c=dog" data-i18n="characters.cta">Build</a>
+          </article>
+          <article class="char-card fade-in">
+            <div class="char-preview" data-character="bird" aria-hidden="true"></div>
+            <h3 data-i18n="characters.bird.name">Bird</h3>
+            <p data-i18n="characters.bird.desc">Round chirpy bird with flapping wings</p>
+            <a class="btn btn-ghost btn-small" href="./editor.html?c=bird" data-i18n="characters.cta">Build</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEATURES ================= -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <h2 class="section-title" id="features-title" data-i18n="features.title">Everything for sticker makers</h2>
+        <p class="section-subtitle" data-i18n="features.subtitle">Lightweight, fast and works right in your browser — on desktop and mobile.</p>
+
+        <div class="features-grid">
+          <article class="feature-card fade-in">
+            <div class="feature-icon" aria-hidden="true">🧩</div>
+            <h3 data-i18n="features.parts.title">Part templates</h3>
+            <p data-i18n="features.parts.text">Ears, eyes, mouths, tails — pick one of 3 generated variants for every body and face part.</p>
+          </article>
+          <article class="feature-card fade-in">
+            <div class="feature-icon" aria-hidden="true">🕺</div>
+            <h3 data-i18n="features.motion.title">Motion per part</h3>
+            <p data-i18n="features.motion.text">Blink, wave, wag, bounce, flap — smooth and silly animation presets with amplitude and speed.</p>
+          </article>
+          <article class="feature-card fade-in">
+            <div class="feature-icon" aria-hidden="true">📦</div>
+            <h3 data-i18n="features.tgs.title">TGS export</h3>
+            <p data-i18n="features.tgs.text">One click to a valid Telegram animated sticker: Lottie + gzip, validated against all limits.</p>
+          </article>
+          <article class="feature-card fade-in">
+            <div class="feature-icon" aria-hidden="true">📱</div>
+            <h3 data-i18n="features.mobile.title">Mobile friendly</h3>
+            <p data-i18n="features.mobile.text">Touch controls, pinch-zoom and an adaptive editor that fits any screen.</p>
+          </article>
+          <article class="feature-card fade-in">
+            <div class="feature-icon" aria-hidden="true">🌍</div>
+            <h3 data-i18n="features.i18n.title">4 languages</h3>
+            <p data-i18n="features.i18n.text">English, Русский, 中文 and Tiếng Việt — switch anytime.</p>
+          </article>
+          <article class="feature-card fade-in">
+            <div class="feature-icon" aria-hidden="true">⚡</div>
+            <h3 data-i18n="features.fast.title">Fast & private</h3>
+            <p data-i18n="features.fast.text">No registration, no backend — everything runs locally in your browser.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <h2 class="section-title" id="how-title" data-i18n="how.title">How it works</h2>
+        <p class="section-subtitle" data-i18n="how.subtitle">From idea to Telegram sticker pack in four steps.</p>
+
+        <div class="steps">
+          <article class="step fade-in">
+            <h3 data-i18n="how.s1.title">Pick a character</h3>
+            <p data-i18n="how.s1.text">Human, boy, fox, cat, dog or bird — each in cute anime style.</p>
+          </article>
+          <article class="step fade-in">
+            <h3 data-i18n="how.s2.title">Customize parts</h3>
+            <p data-i18n="how.s2.text">Choose templates for ears, eyes, mouth, tail and recolor them.</p>
+          </article>
+          <article class="step fade-in">
+            <h3 data-i18n="how.s3.title">Add motion</h3>
+            <p data-i18n="how.s3.text">Assign funny animation presets to any part and preview the loop.</p>
+          </article>
+          <article class="step fade-in">
+            <h3 data-i18n="how.s4.title">Export TGS</h3>
+            <p data-i18n="how.s4.text">Download the validated .tgs file and send it to @Stickers bot.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="section" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-banner fade-in">
+          <h2 id="cta-title" data-i18n="cta.title">Ready to make someone smile?</h2>
+          <p data-i18n="cta.text">Open the editor and build your first animated sticker in under a minute.</p>
+          <a class="btn btn-primary" href="./editor.html" data-i18n="cta.button">🎨 Open the editor</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav aria-label="Footer navigation">
+        <ul>
+          <li><a href="#characters" data-i18n="nav.characters">Characters</a></li>
+          <li><a href="#features" data-i18n="nav.features">Features</a></li>
+          <li><a href="./editor.html" data-i18n="nav.openEditor">Editor</a></li>
+          <li><a href="https://github.com/pvasic/stickergo" rel="noopener" target="_blank">GitHub</a></li>
+        </ul>
+      </nav>
+      <p data-i18n="footer.copy">© 2026 StickerGo. Made with 💙 and pastels. Open source on GitHub.</p>
+    </div>
+  </footer>
+
+</body>
+</html>
