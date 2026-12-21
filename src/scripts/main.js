@@ -66,7 +66,7 @@ async function mountCharacterPreviews() {
     });
   } catch {
     // Риг ещё не загружен/недоступен — показываем эмодзи-заглушки
-    const fallback = { human: '🧑', fox: '🦊', cat: '🐱', dog: '🐶', bird: '🐦' };
+    const fallback = { human: '🧑', boy: '🧒', fox: '🦊', cat: '🐱', dog: '🐶', bird: '🐦' };
     slots.forEach((slot) => {
       slot.innerHTML = `<div style="font-size:64px;display:grid;place-items:center;height:100%">${
         fallback[slot.dataset.character] || '✨'
