@@ -113,7 +113,12 @@ function partToLayer(character, state, part, ind, totalFrames, fps) {
 
   const [px, py] = part.pivot;
 
-  // Группы — по одной на фигуру (fill/stroke применяются к своему пути)
+  // Группы — по одной на фигуру (fill/stroke применяются к своему пути).
+  // ВАЖНО: в Lottie первый элемент shapes рисуется ПОВЕРХ остальных
+  // (стандарт AE/Bodymovin; rlottie в Telegram и lottie-web следуют тому же),
+  // а canvas-рендер рисует фигуры по порядку — каждая следующая поверх
+  // предыдущей. Поэтому переворачиваем порядок групп: последняя фигура
+  // рига (например, блики/зрачок глаза) становится первой группой слоя.
   const groups = shapes.map((s, gi) => ({
     ty: 'gr',
     nm: `g${gi}`,
@@ -121,7 +126,7 @@ function partToLayer(character, state, part, ind, totalFrames, fps) {
       ...shapeToItems(s, palette),
       { ty: 'tr', p: staticProp([0, 0]), a: staticProp([0, 0]), s: staticProp([100, 100]), r: staticProp(0), o: staticProp(100) }
     ]
-  }));
+  })).reverse();
 
   const tf = (t) => partTransform(part, ps, t);
 
