@@ -30,7 +30,7 @@
   "features": {
     "title": "Mọi thứ dành cho người làm sticker",
     "subtitle": "Nhẹ, nhanh và chạy ngay trong trình duyệt — trên máy tính và điện thoại.",
-    "parts": { "title": "Mẫu bộ phận", "text": "Tai, mắt, miệng, đuôi — chọn 1 trong 3 biến thể được tạo sẵn cho mỗi bộ phận cơ thể và khuôn mặt." },
+    "parts": { "title": "Mẫu bộ phận", "text": "Tai, mắt, miệng, đuôi — chọn 1 trong 23 mẫu cho mỗi bộ phận cơ thể và khuôn mặt." },
     "motion": { "title": "Chuyển động từng phần", "text": "Chớp mắt, vẫy, ngoe nguẩy, nảy, vỗ cánh — các preset mượt mà và ngộ nghỉnh, chỉnh được biên độ và tốc độ." },
     "tgs": { "title": "Xuất TGS", "text": "Một cú nhấp để có sticker động hợp lệ cho Telegram: Lottie + gzip, tự động kiểm tra mọi giới hạn." },
     "mobile": { "title": "Thân thiện di động", "text": "Điều khiển cảm ứng, thu phóng hai ngón và trình chỉnh sửa thích ứng mọi màn hình." },
