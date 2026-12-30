@@ -102,6 +102,76 @@ describe('lottieConverter: документ', () => {
   }
 });
 
+describe('lottieConverter: порядок фигур внутри слоя (TGS)', () => {
+  // В Lottie shapes[0] рисуется поверх остальных (стандарт AE/Bodymovin,
+  // rlottie/lottie-web), а canvas рисует фигуры по порядку — последняя сверху.
+  // Конвертер обязан разворачивать порядок групп, иначе, например, белая
+  // склера глаза перекрывает радужку/зрачок и глаза в TGS выглядят пустыми.
+
+  const variantShapes = (ch, state, layer) => {
+    const part = ch.parts.find((p) => p.id === layer.nm);
+    const ps = state.parts[part.id];
+    const variant = part.variants[ps.variant] || part.variants[0];
+    return typeof variant.shapes === 'function' ? variant.shapes() : variant.shapes;
+  };
+
+  it('группы слоя идут в обратном порядке относительно фигур рига', () => {
+    for (const ch of CHARACTERS) {
+      const state = createDefaultState(ch);
+      const l = buildLottie(ch, state);
+      for (const layer of l.layers) {
+        const shapes = variantShapes(ch, state, layer);
+        expect(layer.shapes.length, `${ch.id}/${layer.nm}`).toBe(shapes.length);
+        layer.shapes.forEach((g, k) => {
+          const src = shapes[shapes.length - 1 - k];
+          const sh = g.it.find((it) => it.ty === 'sh');
+          const [vx, vy] = sh.ks.k.v[0];
+          // совпадает с точностью округления r2
+          expect(Math.abs(vx - src.path.v[0][0]), `${ch.id}/${layer.nm} g${k} x`).toBeLessThan(0.011);
+          expect(Math.abs(vy - src.path.v[0][1]), `${ch.id}/${layer.nm} g${k} y`).toBeLessThan(0.011);
+        });
+      }
+    }
+  });
+
+  it('глаза: зрачок и радужка поверх склеры (баг «пустых глаз» в TGS)', () => {
+    const ch = CHARACTERS.find((c) => c.id === 'human');
+    const state = createDefaultState(ch);
+    state.parts.eyes.variant = 3; // gen1: склера → радужка → зрачок → блики
+    const l = buildLottie(ch, state);
+    const eyes = l.layers.find((ly) => ly.nm === 'eyes');
+
+    const fillOf = (g) => g.it.find((it) => it.ty === 'fl')?.c.k ?? null;
+    const near = (a, b) => a && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.002);
+    const isSclera = (g) => near(fillOf(g), [1, 1, 1]) && g.it.some((it) => it.ty === 'st');
+    const isPupil = (g) => near(fillOf(g), hexToLottie('#1e3a40'));
+    const isIris = (g) => near(fillOf(g), hexToLottie('#35565e'));
+
+    const scleraIdx = eyes.shapes.findIndex(isSclera);
+    const pupilIdx = eyes.shapes.findIndex(isPupil);
+    const irisIdx = eyes.shapes.findIndex(isIris);
+
+    expect(scleraIdx).toBeGreaterThan(-1);
+    expect(pupilIdx).toBeGreaterThan(-1);
+    expect(irisIdx).toBeGreaterThan(-1);
+    // в Lottie меньший индекс группы == рисуется поверх
+    expect(irisIdx).toBeLessThan(scleraIdx);
+    expect(pupilIdx).toBeLessThan(scleraIdx);
+  });
+
+  it('базовые глаза: белые блики — первые группы слоя (поверх радужки)', () => {
+    const ch = CHARACTERS.find((c) => c.id === 'human');
+    const state = createDefaultState(ch); // вариант 'big': эллипс + 2 белых блика на глаз
+    const l = buildLottie(ch, state);
+    const eyes = l.layers.find((ly) => ly.nm === 'eyes');
+    const firstFill = eyes.shapes[0].it.find((it) => it.ty === 'fl')?.c.k;
+    expect(firstFill).toEqual([1, 1, 1]);
+    // склера (цветная, с обводкой) — в конце слоя, под бликами
+    const lastFill = eyes.shapes[eyes.shapes.length - 1].it.find((it) => it.ty === 'fl')?.c.k;
+    expect(lastFill).not.toEqual([1, 1, 1]);
+  });
+});
+
 describe('tgsValidator: ловит нарушения', () => {
   const base = () => buildLottie(CHARACTERS[1], createDefaultState(CHARACTERS[1]));
 
