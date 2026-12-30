@@ -30,7 +30,7 @@
   "features": {
     "title": "Everything for sticker makers",
     "subtitle": "Lightweight, fast and works right in your browser — on desktop and mobile.",
-    "parts": { "title": "Part templates", "text": "Ears, eyes, mouths, tails — pick one of 3 generated variants for every body and face part." },
+    "parts": { "title": "Part templates", "text": "Ears, eyes, mouths, tails — pick one of 23 template variants for every body and face part." },
     "motion": { "title": "Motion per part", "text": "Blink, wave, wag, bounce, flap — smooth and silly animation presets with amplitude and speed." },
     "tgs": { "title": "TGS export", "text": "One click to a valid Telegram animated sticker: Lottie + gzip, validated against all limits." },
     "mobile": { "title": "Mobile friendly", "text": "Touch controls, pinch-zoom and an adaptive editor that fits any screen." },
