@@ -38,8 +38,27 @@
 .tool-btn:hover:not(:disabled) { background: var(--c-mint-100); transform: translateY(-1px); }
 .tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
+/* Мобильная шапка: всё должно влезать в одну строку без выхода за вьюпорт */
 @media (max-width: 560px) {
+  .editor-header .header-inner { gap: 8px; }
+  .editor-header .logo span { display: none; } /* остаётся только иконка */
+  .editor-tools { gap: 5px; }
+  .tool-btn { width: 38px; height: 38px; font-size: 1rem; }
   #btn-random { padding: 6px 10px; font-size: 0.78rem; }
+  .lang-select { min-height: 38px; padding: 4px 6px; }
+}
+/* Очень узкие экраны: кнопка рандома — только кубик */
+@media (max-width: 400px) {
+  #btn-random { width: 38px; padding: 6px 0; justify-content: center; }
+  #btn-random span { display: none; }
+}
+
+/* Низкие экраны (ландшафт телефона): превью ещё меньше, панель выше */
+@media (max-height: 520px) {
+  .editor-layout { grid-template-rows: minmax(0, 30vh) minmax(0, 1fr); }
+  #stage { width: min(100%, 30vh); }
+  .tab { min-height: 40px; padding: 4px 2px; }
+  .viewport-hint { display: none; }
 }
 
 /* ---------- Layout ---------- */
@@ -47,8 +66,12 @@
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: minmax(0, 42vh) minmax(0, 1fr);
+  /* minmax(0, 1fr): иначе min-content широкого содержимого панели
+     (горизонтальные ленты вариантов/движений) растягивает колонку
+     дальше вьюпорта — grid blowout, из-за которого ползунки и правый
+     край панели уезжают за область видимости и становятся недоступны. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 36vh) minmax(0, 1fr);
 }
 
 /* ---------- Viewport ---------- */
@@ -57,13 +80,14 @@
   display: grid;
   place-items: center;
   background: var(--bg);
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
   touch-action: none; /* свои жесты: drag + pinch */
 }
 
 #stage {
-  width: min(100%, 42vh);
+  width: min(100%, 36vh);
   height: auto;
   aspect-ratio: 1;
   cursor: grab;
@@ -86,6 +110,7 @@
 
 /* ---------- Panel ---------- */
 .panel {
+  min-width: 0; /* гасим grid blowout от широких лент внутри */
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -101,7 +126,8 @@
 }
 
 .tab {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0; /* длинные названия вкладок не растягивают таббар */
   min-height: 46px;
   border: none;
   background: none;
@@ -117,6 +143,12 @@
   border-bottom: 3px solid transparent;
   transition: color var(--dur), border-color var(--dur), background var(--dur);
 }
+.tab span {
+  display: block;
+  max-width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 .tab.active {
   color: var(--primary-deep);
   border-bottom-color: var(--primary);
@@ -125,10 +157,12 @@
 
 .panel-scroll {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden; /* страховка: контент не шире панели */
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+  padding: 14px 12px calc(18px + env(safe-area-inset-bottom));
 }
 
 .tab-page { display: none; }
@@ -146,11 +180,11 @@
 /* ---------- Character picker ---------- */
 .char-picker {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 @media (min-width: 480px) {
-  .char-picker { grid-template-columns: repeat(6, 1fr); }
+  .char-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 .char-btn {
@@ -214,7 +248,10 @@
   display: flex;
   gap: 8px;
   margin-top: 8px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding-bottom: 6px;
   scrollbar-width: thin;
   -webkit-overflow-scrolling: touch;
@@ -247,10 +284,14 @@
 .motion-parts {
   display: flex;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding-bottom: 10px;
   margin-bottom: 8px;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 .motion-chip {
   flex: 0 0 auto;
@@ -272,20 +313,71 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
+  min-width: 0;
   font-size: 0.88rem;
   font-weight: 600;
   color: var(--ink);
   margin: 14px 0 4px;
 }
-.field output { color: var(--primary-strong); font-variant-numeric: tabular-nums; }
+.field span { min-width: 0; overflow-wrap: anywhere; }
+.field output { color: var(--primary-strong); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
 
-.lang-select.wide { width: 100%; }
+.lang-select.wide { width: 100%; min-width: 0; max-width: 100%; }
 
+/* Ползунки: всегда в границах панели, крупный touch-целик (40px),
+   кастомный трек/бегунок одинаковы в WebKit и Firefox */
 input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 40px;
+  margin: 0;
+  background: transparent;
   accent-color: var(--primary);
-  height: 34px;
   cursor: pointer;
+  touch-action: pan-x; /* горизонтальный драг не отдаём вертикальному скроллу */
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--c-mint-200);
+  border: 1px solid var(--c-mint-300);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px; /* центрируем бегунок по треку (8+2−28)/2 */
+  border-radius: 50%;
+  background: var(--grad-btn);
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur) var(--ease-bounce);
+}
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--c-mint-200);
+  border: 1px solid var(--c-mint-300);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--grad-btn);
+  border: 3px solid var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+input[type="range"]:focus-visible {
+  outline: 3px solid var(--c-sky-500);
+  outline-offset: 2px;
+  border-radius: var(--r-full);
 }
 
 /* ---------- Export ---------- */

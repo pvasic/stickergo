@@ -83,7 +83,10 @@ export function renderFrame(ctx, character, state, t, opts = {}) {
   ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE);
 
   if (opts.background !== false) {
-    ctx.fillStyle = opts.background || '#e0f6f4';
+    // background: true — пастельный фон по умолчанию; строка — конкретный цвет.
+    // Boolean нельзя присваивать fillStyle (canvas молча оставит предыдущий
+    // цвет, поэтому превью редактора рисовало чёрный круг).
+    ctx.fillStyle = typeof opts.background === 'string' ? opts.background : '#e0f6f4';
     ctx.beginPath();
     ctx.arc(CANVAS_SIZE / 2, CANVAS_SIZE / 2, CANVAS_SIZE / 2, 0, Math.PI * 2);
     ctx.fill();
