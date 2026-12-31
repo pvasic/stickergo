@@ -1,19 +1,19 @@
 import { describe, it, expect } from 'vitest';
 import pako from 'pako';
-import { CHARACTERS } from '../src/scripts/builders/characters/index.js';
+import { CHARACTERS, getCharacter } from '../src/scripts/builders/characters/index.js';
 import { createDefaultState } from '../src/scripts/builders/rigEngine.js';
 import { buildLottie, hexToLottie, TGS_FPS, TGS_DURATION } from '../src/scripts/builders/lottieConverter.js';
 import { validateLottie, TGS_REQUIREMENTS } from '../src/scripts/builders/tgsValidator.js';
 
 describe('lottieConverter: hexToLottie', () => {
   it('конвертирует #rrggbb в [0..1]', () => {
-    expect(hexToLottie('#ffffff')).toEqual([1, 1, 1]);
-    expect(hexToLottie('#000000')).toEqual([0, 0, 0]);
+    expect(hexToLottie('#ffffff')).toEqual([1, 1, 1, 1]);
+    expect(hexToLottie('#000000')).toEqual([0, 0, 0, 1]);
     const [r] = hexToLottie('#ff0000');
     expect(r).toBe(1);
   });
   it('поддерживает короткий формат #rgb', () => {
-    expect(hexToLottie('#f00')).toEqual([1, 0, 0]);
+    expect(hexToLottie('#f00')).toEqual([1, 0, 0, 1]);
   });
 });
 
@@ -143,7 +143,7 @@ describe('lottieConverter: порядок фигур внутри слоя (TGS)
 
     const fillOf = (g) => g.it.find((it) => it.ty === 'fl')?.c.k ?? null;
     const near = (a, b) => a && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 0.002);
-    const isSclera = (g) => near(fillOf(g), [1, 1, 1]) && g.it.some((it) => it.ty === 'st');
+    const isSclera = (g) => near(fillOf(g), [1, 1, 1, 1]) && g.it.some((it) => it.ty === 'st');
     const isPupil = (g) => near(fillOf(g), hexToLottie('#1e3a40'));
     const isIris = (g) => near(fillOf(g), hexToLottie('#35565e'));
 
@@ -165,10 +165,10 @@ describe('lottieConverter: порядок фигур внутри слоя (TGS)
     const l = buildLottie(ch, state);
     const eyes = l.layers.find((ly) => ly.nm === 'eyes');
     const firstFill = eyes.shapes[0].it.find((it) => it.ty === 'fl')?.c.k;
-    expect(firstFill).toEqual([1, 1, 1]);
+    expect(firstFill).toEqual([1, 1, 1, 1]);
     // склера (цветная, с обводкой) — в конце слоя, под бликами
     const lastFill = eyes.shapes[eyes.shapes.length - 1].it.find((it) => it.ty === 'fl')?.c.k;
-    expect(lastFill).not.toEqual([1, 1, 1]);
+    expect(lastFill).not.toEqual([1, 1, 1, 1]);
   });
 });
 
@@ -231,5 +231,72 @@ describe('tgsValidator: ловит нарушения', () => {
     const v = validateLottie(l, Math.floor(64 * 1024 * 0.9));
     expect(v.valid).toBe(true);
     expect(v.warnings.length).toBeGreaterThan(0);
+  });
+});
+
+describe('lottieConverter: совместимость с rlottie (движок Telegram)', () => {
+  // Регрессия «Telegram показывает file.tgs вместо анимированного стикера»:
+  // rlottie (в отличие от терпимого lottie-web) рисует ПОЛНОСТЬЮ ПРОЗРАЧНЫЙ
+  // кадр, если статическое скалярное свойство задано массивом (k:[0] вместо
+  // k:0), а цвет без альфа-компоненты трактуется как прозрачный.
+  // Проверено на реальном rlottie-wasm: до фикса non-transparent px = 0,
+  // после — 25–39% кадра.
+
+  const SCALAR_PROPS_LAYER = ['r', 'o'];   // rotation/opacity слоя — скаляры
+  const VECTOR_PROPS_LAYER = ['p', 'a', 's']; // position/anchor/scale — массивы
+
+  it.each(CHARACTERS.map((c) => c.id))('%s: статические скаляры — числа, векторы — массивы', (id) => {
+    const ch = getCharacter(id);
+    const l = buildLottie(ch, createDefaultState(ch));
+    for (const layer of l.layers) {
+      for (const prop of SCALAR_PROPS_LAYER) {
+        const ks = layer.ks[prop];
+        if (ks.a === 0) {
+          expect(typeof ks.k, `${layer.nm}.ks.${prop} (rlottie рисует прозрачным при k:[x])`).toBe('number');
+        } else {
+          for (const kf of ks.k) expect(Array.isArray(kf.s)).toBe(true);
+        }
+      }
+      for (const prop of VECTOR_PROPS_LAYER) {
+        const ks = layer.ks[prop];
+        if (ks.a === 0) expect(Array.isArray(ks.k), `${layer.nm}.ks.${prop}`).toBe(true);
+      }
+    }
+  });
+
+  it('трансформации групп и fill/stroke — статические скаляры (числа)', () => {
+    for (const ch of CHARACTERS) {
+      const l = buildLottie(ch, createDefaultState(ch));
+      for (const layer of l.layers) {
+        for (const g of layer.shapes) {
+          const tr = g.it.find((it) => it.ty === 'tr');
+          expect(typeof tr.r.k).toBe('number');
+          expect(typeof tr.o.k).toBe('number');
+          for (const it of g.it) {
+            if (it.ty === 'fl' || it.ty === 'st') {
+              expect(typeof it.o.k, `${layer.nm}/${g.nm} ${it.ty}.o`).toBe('number');
+              if (it.ty === 'st') expect(typeof it.w.k).toBe('number');
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('цвета fill/stroke — RGBA из 4 компонент, альфа = 1 (формат Bodymovin)', () => {
+    for (const ch of CHARACTERS) {
+      const l = buildLottie(ch, createDefaultState(ch));
+      for (const layer of l.layers) {
+        for (const g of layer.shapes) {
+          for (const it of g.it) {
+            if (it.ty === 'fl' || it.ty === 'st') {
+              const c = it.c.k;
+              expect(c.length, `${layer.nm}/${g.nm} ${it.ty}.c`).toBe(4);
+              expect(c[3]).toBe(1);
+            }
+          }
+        }
+      }
+    }
   });
 });
