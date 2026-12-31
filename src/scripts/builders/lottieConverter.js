@@ -19,11 +19,13 @@ const SAMPLE_STEP = 2; // сэмплируем каждый 2-й кадр → 31
 const r2 = (n) => Math.round(n * 100) / 100;
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
-/** '#rrggbb' → [r, g, b] (0..1) для Lottie */
+/** '#rrggbb' → [r, g, b, a] (0..1) для Lottie.
+ * ВАЖНО: альфа-компонента обязательна — формат Bodymovin именно [r,g,b,a];
+ * rlottie (движок Telegram) при её отсутствии может трактовать цвет как прозрачный. */
 export function hexToLottie(hex) {
   const h = hex.replace('#', '');
   const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
-  return [r3(((n >> 16) & 255) / 255), r3(((n >> 8) & 255) / 255), r3((n & 255) / 255)];
+  return [r3(((n >> 16) & 255) / 255), r3(((n >> 8) & 255) / 255), r3((n & 255) / 255), 1];
 }
 
 function staticProp(k) {
@@ -59,7 +61,12 @@ function sampleTrack(totalFrames, fps, getVec, eps = 1e-4) {
   const isStatic = keys.every((kf) =>
     kf.s.length === first.length && kf.s.every((v, i) => Math.abs(v - first[i]) < eps)
   );
-  return isStatic ? staticProp(first) : animatedProp(keys);
+  if (!isStatic) return animatedProp(keys);
+  // Статика: скалярные свойства (rotation/opacity) по спеке Bodymovin — ЧИСЛО,
+  // не массив. rlottie (движок Telegram) на k:[0] рисует слой полностью
+  // прозрачным — стикер выглядел пустым/не отображался. Для векторных
+  // свойств (position/anchor/scale) массив обязателен.
+  return staticProp(first.length === 1 ? first[0] : first);
 }
 
 /** Одна фигура рига → группа элементов слоя Lottie (path + fill + stroke) */
