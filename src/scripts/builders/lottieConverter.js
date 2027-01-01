@@ -5,16 +5,16 @@
  * Геометрия стати́чна внутри слоя, анимация — через трансформации слоя
  * (position/rotation/scale/opacity), сэмплированные из функций движения.
  *
- * Результат удовлетворяет ограничениям TGS (HELP-TGS.MD):
- * 512×512, ≤3 с, 30–60 fps, ≤30 слоёв, только вектор, без assets/текста/3D.
+ * Результат удовлетворяет требованиям Telegram к TGS:
+ * ровно 512×512, ≤3 с, 60 FPS, ≤30 слоёв, только вектор, без assets/текста/3D.
  */
 
 import { CANVAS_SIZE, BASE_PALETTE, resolveColor, partTransform } from './rigEngine.js';
 import { LOOP_DURATION } from './motions.js';
 
-export const TGS_FPS = 30;
+export const TGS_FPS = 60; // офиц. требование Telegram: «All animations must run at 60 FPS»
 export const TGS_DURATION = LOOP_DURATION; // 2 с — бесшовный цикл
-const SAMPLE_STEP = 2; // сэмплируем каждый 2-й кадр → 31 ключ на трек
+const SAMPLE_STEP = 2; // сэмплируем каждый 2-й кадр → 61 ключ на трек
 
 const r2 = (n) => Math.round(n * 100) / 100;
 const r3 = (n) => Math.round(n * 1000) / 1000;
@@ -161,7 +161,7 @@ function partToLayer(character, state, part, ind, totalFrames, fps) {
 
 /**
  * Построить полный Lottie JSON стикера.
- * @returns {object} lottie-документ 512×512, 30 fps, 2 с
+ * @returns {object} lottie-документ 512×512, 60 fps, 2 с
  */
 export function buildLottie(character, state, opts = {}) {
   const fps = opts.fps ?? TGS_FPS;

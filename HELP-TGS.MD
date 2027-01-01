@@ -16,14 +16,15 @@ TGS = Lottie JSON + GZIP compression + .tgs extension
 ```javascript
 // utils/tgsRequirements.js
 export const TGS_REQUIREMENTS = {
-  // Размеры
+  // Размеры — ровно 512×512 (официальное требование)
   maxWidth: 512,
   maxHeight: 512,
   minSize: 32,
   
   // Длительность
   maxDuration: 3, // секунды
-  minFps: 30,
+  fps: 60,        // официально: «All animations must run at 60 FPS»
+  minFps: 30,     // диапазон, который допускают клиенты
   maxFps: 60,
   
   // Размер файла
@@ -33,7 +34,7 @@ export const TGS_REQUIREMENTS = {
   maxLayers: 30,
   supportedShapes: ['path', 'rect', 'circle', 'ellipse', 'polygon'],
   
-  // Запрещено
+  // Запрещено (официальный список: core.telegram.org/animated_stickers)
   forbidden: [
     'raster images',
     'expressions',
@@ -42,7 +43,17 @@ export const TGS_REQUIREMENTS = {
     'light layers',
     'camera layers',
     'track mattes',
-    'masks with alpha'
+    'masks with alpha',
+    'auto-bezier keys',
+    'layer effects',
+    'solids',
+    'merge paths',
+    'star shapes',
+    'gradient strokes',
+    'repeaters',
+    'time stretching',
+    'time remapping',
+    'auto-oriented layers'
   ]
 };
 ```
@@ -833,7 +844,7 @@ if (blob.size > 64 * 1024) {
 **Решение:** Проверьте размер файла (должен быть < 64KB)
 
 **Проблема:** Анимация не воспроизводится
-**Решение:** Убедитесь, что FPS между 30-60, длительность < 3 секунды
+**Решение:** Убедитесь, что FPS = 60 (официальное требование; клиенты допускают 30-60), длительность < 3 секунды
 
 **Проблема:** Цвета отображаются неправильно
 **Решение:** Проверьте конвертацию цветов в формат Lottie [r, g, b, a] (0-1)
