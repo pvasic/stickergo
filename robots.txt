@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://pvasic.github.io/stickergo/sitemap.xml
