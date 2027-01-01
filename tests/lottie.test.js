@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import pako from 'pako';
 import { CHARACTERS, getCharacter } from '../src/scripts/builders/characters/index.js';
-import { createDefaultState } from '../src/scripts/builders/rigEngine.js';
+import { createDefaultState, partTransform, CANVAS_SIZE } from '../src/scripts/builders/rigEngine.js';
 import { buildLottie, hexToLottie, TGS_FPS, TGS_DURATION } from '../src/scripts/builders/lottieConverter.js';
+import { LOOP_DURATION } from '../src/scripts/builders/motions.js';
 import { validateLottie, TGS_REQUIREMENTS } from '../src/scripts/builders/tgsValidator.js';
 
 describe('lottieConverter: hexToLottie', () => {
@@ -183,7 +184,7 @@ describe('tgsValidator: ловит нарушения', () => {
 
   it('длительность > 3 с', () => {
     const l = base();
-    l.op = 300; // 10 с при 30 fps
+    l.op = 300; // 5 с при 60 fps
     const v = validateLottie(l);
     expect(v.valid).toBe(false);
     expect(v.errors.join()).toMatch(/Duration/);
@@ -231,6 +232,110 @@ describe('tgsValidator: ловит нарушения', () => {
     const v = validateLottie(l, Math.floor(64 * 1024 * 0.9));
     expect(v.valid).toBe(true);
     expect(v.warnings.length).toBeGreaterThan(0);
+  });
+
+  // Официальный список запрещённых фич AE
+  // (core.telegram.org/animated_stickers §Animation Requirements)
+
+  it('Merge Paths / Star Shapes / Repeaters / Gradient Strokes запрещены', () => {
+    const banned = [['mm', 'Merge Paths'], ['sr', 'Star Shapes'], ['rp', 'Repeaters'], ['gs', 'Gradient Strokes']];
+    for (const [ty, name] of banned) {
+      const l = base();
+      l.layers[0].shapes[0].it.push({ ty });
+      const v = validateLottie(l);
+      expect(v.valid, ty).toBe(false);
+      expect(v.errors.join(), ty).toMatch(name);
+    }
+  });
+
+  it('маски запрещены', () => {
+    const l = base();
+    l.layers[0].masksProperties = [{ inv: false, mode: 'a' }];
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Masks/);
+  });
+
+  it('Layer Effects запрещены', () => {
+    const l = base();
+    l.layers[0].ef = [{ ty: 0, nm: 'Gaussian Blur' }];
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Effects/);
+  });
+
+  it('выражения (expression) запрещены', () => {
+    const l = base();
+    l.layers[0].ks.r = { a: 0, k: 0, x: 'var x = wiggle(2, 30);' };
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Expressions/);
+  });
+
+  it('Time Remapping запрещён', () => {
+    const l = base();
+    l.layers[0].tm = { a: 0, k: 0 };
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Time Remapping/);
+  });
+
+  it('Time Stretching (sr != 1) запрещено', () => {
+    const l = base();
+    l.layers[0].sr = 2;
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Time Stretching/);
+  });
+
+  it('Auto-Oriented слой (ao = 1) запрещён', () => {
+    const l = base();
+    l.layers[0].ao = 1;
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Auto-Oriented/);
+  });
+
+  it('track matte запрещён', () => {
+    const l = base();
+    l.layers[1].tt = 1;
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/Track matte/);
+  });
+
+  it('незацикленная анимация запрещена', () => {
+    const l = base();
+    let anim = null;
+    for (const layer of l.layers) {
+      for (const prop of ['r', 'p', 's', 'o']) {
+        if (layer.ks[prop].a === 1 && layer.ks[prop].k.length > 1) { anim = layer.ks[prop]; break; }
+      }
+      if (anim) break;
+    }
+    expect(anim).toBeTruthy();
+    const last = anim.k[anim.k.length - 1];
+    last.s = last.s.map((v) => v + 50); // разрыв цикла
+    const v = validateLottie(l);
+    expect(v.valid).toBe(false);
+    expect(v.errors.join()).toMatch(/looped/i);
+  });
+
+  it('fr = 30 допустим, но предупреждает (официально требуется 60)', () => {
+    const l = base();
+    l.fr = 30;
+    l.op = 60; // те же 2 с
+    const v = validateLottie(l);
+    expect(v.valid).toBe(true);
+    expect(v.warnings.join()).toMatch(/60 FPS/);
+  });
+
+  it('экспорт приложения — 60 fps без предупреждений', () => {
+    const l = base();
+    expect(l.fr).toBe(60);
+    const v = validateLottie(l);
+    expect(v.valid).toBe(true);
+    expect(v.warnings).toEqual([]);
   });
 });
 
@@ -298,5 +403,62 @@ describe('lottieConverter: совместимость с rlottie (движок T
         }
       }
     }
+  });
+});
+
+describe('геометрия: объекты не выходят за холст (требование Telegram)', () => {
+  // Официальное требование: «The objects must not leave the canvas».
+  // Проверяем геометрически: вершины путей + касательные Безье + половина
+  // толщины обводки, трансформированные partTransform так же, как это делает
+  // lottieConverter (translate(pivot+d) → rotate → scale → translate(−pivot)),
+  // в SAMPLES моментах цикла. Подтверждено рендером через rlottie:
+  // ни один кадр не касается границ 512×512.
+  const SAMPLES = 16;
+
+  it.each(CHARACTERS.map((c) => c.id))('%s: bbox внутри холста', (id) => {
+    const ch = getCharacter(id);
+    const state = createDefaultState(ch);
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+    for (let si = 0; si < SAMPLES; si++) {
+      const t = (si / SAMPLES) * LOOP_DURATION;
+      for (const part of ch.parts) {
+        const ps = state.parts[part.id];
+        if (!ps) continue;
+        const variant = part.variants[ps.variant] || part.variants[0];
+        const shapes = typeof variant.shapes === 'function' ? variant.shapes() : variant.shapes;
+        const tf = partTransform(part, ps, t);
+        const [px, py] = part.pivot;
+        const cos = Math.cos((tf.rot * Math.PI) / 180);
+        const sin = Math.sin((tf.rot * Math.PI) / 180);
+
+        for (const s of shapes) {
+          const pad = (s.stroke ? (s.strokeWidth ?? 6) : 0) / 2;
+          const p = s.path;
+          const pts = [];
+          for (let k = 0; k < p.v.length; k++) {
+            pts.push([p.v[k][0] - pad, p.v[k][1] - pad]);
+            pts.push([p.v[k][0] + pad, p.v[k][1] + pad]);
+            if (p.o[k]) pts.push([p.v[k][0] + p.o[k][0], p.v[k][1] + p.o[k][1]]);
+            if (p.i[k]) pts.push([p.v[k][0] + p.i[k][0], p.v[k][1] + p.i[k][1]]);
+          }
+          for (const [x0, y0] of pts) {
+            const lx = tf.sx * (x0 - px);
+            const ly = tf.sy * (y0 - py);
+            const x = px + tf.dx + lx * cos - ly * sin;
+            const y = py + tf.dy + lx * sin + ly * cos;
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+    }
+
+    expect(minX, `${id}: minX`).toBeGreaterThanOrEqual(0);
+    expect(minY, `${id}: minY`).toBeGreaterThanOrEqual(0);
+    expect(maxX, `${id}: maxX`).toBeLessThanOrEqual(CANVAS_SIZE);
+    expect(maxY, `${id}: maxY`).toBeLessThanOrEqual(CANVAS_SIZE);
   });
 });
